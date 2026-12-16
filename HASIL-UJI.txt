@@ -1,0 +1,27 @@
+v24.24.0
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> posmify-vercel@1.0.0 build
+> node tools/verify-build.mjs
+
+Build OK: 57 RPC, 20 inline scripts, Apps Script syntax, API module, public-only output.
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> posmify-vercel@1.0.0 test
+> node --test tests/*.test.mjs
+
+✔ 56 existing RPC contract mappings, protected methods, owner-only secret and allowlist (19.680045ms)
+✔ webhook routes to inherited handler; native signed rejection and QRIS unique allocation (6.957623ms)
+✔ integrated browser → gateway → GAS: direct RPC, callback bridge, 9 MiB Excel and 3 MiB photo, large response (633.74266ms)
+✔ transfer isolation, order, incomplete commit, one-shot commit, tampering and cleanup (2.951036ms)
+✔ Vercel fixed target security, redirect, body cap, failure without mutation retries (12.915547ms)
+✔ original RBAC, scope and operational control checks with simulated settings (1.871214ms)
+✔ original NotivGo reconciliation gate: mismatch, not paid, duplicate, paid needs review (2.04839ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 809.791943

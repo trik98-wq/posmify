@@ -1,0 +1,230 @@
+{
+  "addAssetNumbers": {
+    "argc": 3,
+    "sessionIndex": 2
+  },
+  "adminResetPosmPassword": {
+    "argc": 3,
+    "sessionIndex": 0
+  },
+  "bulkTargetRpc": {
+    "argc": 4,
+    "sessionIndex": 0
+  },
+  "cashApprovalConfig": {
+    "argc": 3,
+    "sessionIndex": 0
+  },
+  "cashApprovalFollowUp": {
+    "argc": 2,
+    "sessionIndex": 0
+  },
+  "cashApprovalMonitor": {
+    "argc": 2,
+    "sessionIndex": 0
+  },
+  "cashAutoAdmin": {
+    "argc": 3,
+    "sessionIndex": 0
+  },
+  "cashDashboard": {
+    "argc": 2,
+    "sessionIndex": 0
+  },
+  "cashDelegationAdmin": {
+    "argc": 3,
+    "sessionIndex": 0
+  },
+  "cashEscalationAdmin": {
+    "argc": 3,
+    "sessionIndex": 0
+  },
+  "cashFinance": {
+    "argc": 3,
+    "sessionIndex": 0
+  },
+  "cashLedger": {
+    "argc": 2,
+    "sessionIndex": 0
+  },
+  "cashPayment": {
+    "argc": 3,
+    "sessionIndex": 0
+  },
+  "cashReconcile": {
+    "argc": 3,
+    "sessionIndex": 0
+  },
+  "cashRpc": {
+    "argc": 3,
+    "sessionIndex": 0
+  },
+  "cashWaAdmin": {
+    "argc": 3,
+    "sessionIndex": 0
+  },
+  "changePosmPassword": {
+    "argc": 3,
+    "sessionIndex": 0
+  },
+  "deleteData": {
+    "argc": 3,
+    "sessionIndex": 2
+  },
+  "finishPosmReset": {
+    "argc": 3,
+    "sessionIndex": null
+  },
+  "followUpStatus": {
+    "argc": 2,
+    "sessionIndex": 0
+  },
+  "getAllData": {
+    "argc": 1,
+    "sessionIndex": 0
+  },
+  "getWamifySettings": {
+    "argc": 2,
+    "sessionIndex": 1
+  },
+  "inventoryCheckRpc": {
+    "argc": 3,
+    "sessionIndex": 0
+  },
+  "kpiEndSession": {
+    "argc": 1,
+    "sessionIndex": 0
+  },
+  "kpiRpc": {
+    "argc": 2,
+    "sessionIndex": 0
+  },
+  "loginOptions": {
+    "argc": 0,
+    "sessionIndex": null
+  },
+  "moduleStatusRpc": {
+    "argc": 3,
+    "sessionIndex": 0
+  },
+  "posmArchiveQueueAdmin": {
+    "argc": 2,
+    "sessionIndex": 0
+  },
+  "posmBackupAdmin": {
+    "argc": 3,
+    "sessionIndex": 0
+  },
+  "posmCatalogImage": {
+    "argc": 2,
+    "sessionIndex": 0
+  },
+  "posmInteraction": {
+    "argc": 1,
+    "sessionIndex": 0
+  },
+  "posmLogin": {
+    "argc": 2,
+    "sessionIndex": null
+  },
+  "posmNavigationStatus": {
+    "argc": 1,
+    "sessionIndex": 0
+  },
+  "posmNotivGoAdmin": {
+    "argc": 3,
+    "sessionIndex": 0
+  },
+  "posmRequestPreview": {
+    "argc": 1,
+    "sessionIndex": 0
+  },
+  "posmReturnPreview": {
+    "argc": 1,
+    "sessionIndex": 0
+  },
+  "posmStorageAdmin": {
+    "argc": 3,
+    "sessionIndex": 0
+  },
+  "posmWamifyDiagnostic": {
+    "argc": 4,
+    "sessionIndex": 0
+  },
+  "readSystemLog": {
+    "argc": 1,
+    "sessionIndex": 0
+  },
+  "registerPosm": {
+    "argc": 1,
+    "sessionIndex": null
+  },
+  "resetContact": {
+    "argc": 1,
+    "sessionIndex": null
+  },
+  "resumePosm": {
+    "argc": 1,
+    "sessionIndex": 0
+  },
+  "saveData": {
+    "argc": 3,
+    "sessionIndex": 2
+  },
+  "saveLogRoles": {
+    "argc": 2,
+    "sessionIndex": 0
+  },
+  "saveRequestBatch": {
+    "argc": 2,
+    "sessionIndex": 1
+  },
+  "saveStockMovement": {
+    "argc": 2,
+    "sessionIndex": 0
+  },
+  "saveWamifySettings": {
+    "argc": 5,
+    "sessionIndex": 1
+  },
+  "sendFollowUp": {
+    "argc": 2,
+    "sessionIndex": 0
+  },
+  "sendWhatsAppMessage": {
+    "argc": 3,
+    "sessionIndex": 2
+  },
+  "setPosmAccountStatus": {
+    "argc": 4,
+    "sessionIndex": 0
+  },
+  "startPosmReset": {
+    "argc": 2,
+    "sessionIndex": null
+  },
+  "stockMovementProof": {
+    "argc": 2,
+    "sessionIndex": 0
+  },
+  "updateConfigBulk": {
+    "argc": 2,
+    "sessionIndex": 1
+  },
+  "updateData": {
+    "argc": 4,
+    "sessionIndex": 3
+  },
+  "uploadExcel": {
+    "argc": 4,
+    "sessionIndex": 0
+  },
+  "uploadRoster": {
+    "argc": 3,
+    "sessionIndex": 0
+  },
+  "vercelHealth": {
+    "argc": 0,
+    "sessionIndex": null
+  }
+}

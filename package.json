@@ -1,0 +1,11 @@
+{
+  "name": "posmify-vercel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": "22.x"},
+  "scripts": {
+    "build": "node tools/verify-build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}
