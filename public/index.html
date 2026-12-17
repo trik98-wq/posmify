@@ -927,6 +927,8 @@ window.sanitizeDB = function() {
                     .withSuccessHandler(res => {
                         db = res || {};
                         if(res && res.branding && window.applyPosmBranding) window.applyPosmBranding(res.branding); window.posmBrandingRpcVersion = res?.brandingRpcVersion || 0;
+                        // Load an optional Drive logo after the initial login request returns.
+                        if(res?.branding?.logoDeferred) setTimeout(()=>{try{kpiServer('kpiRpc',kpiToken,{op:'brandingGet'}).then(b=>{if(b&&window.applyPosmBranding)window.applyPosmBranding(b);}).catch(()=>{});}catch(_){}},0);
                         window.sanitizeDB();
                         document.getElementById('connectionStatus').innerHTML = '<span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded border border-green-300"><i class="fas fa-cloud"></i> Connected</span>';
                         window.checkRegistrationConfig();
@@ -1062,7 +1064,7 @@ window.sanitizeDB = function() {
 
         window.handleLogin = async function() {
             const u = document.getElementById('username').value.trim().toLowerCase();
-            const p = document.getElementById('password').value.trim();
+            const p = document.getElementById('password').value;
             let user = null;
             if (!isSimMode) {
                 try {
@@ -5438,10 +5440,15 @@ async function mountSystemLog(content) {
   setTimeout(tick,10000);
 }
 
-        window.onload = function() {
-            document.documentElement.classList.remove('posm-resuming'); 
-            if(!isSimMode && posmStored('posm.session'))restorePosm();else window.loadData(); 
-        };
+        function startPosmInitialLoad() {
+            document.documentElement.classList.remove('posm-resuming');
+            if(!isSimMode && posmStored('posm.session')) restorePosm();
+            else window.loadData();
+        }
+        // Start after DOM is ready; the login form does not need to wait for
+        // large optional libraries such as XLSX and Chart.js to finish loading.
+        if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',startPosmInitialLoad,{once:true});
+        else startPosmInitialLoad();
     
 ;(()=>{
 const defaults={title:'POSM & INVENTARIS',subtitle:'Sistem Pengelolaan POSM dan Inventaris',short:'POSM Sys',badge:'Sistem Gudang POSM & Aset',slogan:'Data Akurat, Aset Terjaga,\nKinerja Lebih Optimal',feature1:'Kelola POSM',detail1:'Data lengkap, mudah diakses',feature2:'Pantau Aset',detail2:'Keamanan dan inventaris lebih terkontrol',footer1:'Bersama Membangun',footer2:'Efisiensi & Pertumbuhan',logo:''};
