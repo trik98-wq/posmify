@@ -1633,11 +1633,7 @@ window.sanitizeDB = function() {
 
             if (currentPage === 'dashboard') {
                 window.renderDashboard(content);
-                const kpiMenus=window.getMenuPermissions();
-                // Supervisors should see their assigned team summary on the home dashboard.
-                // Sales retain the personal achievement card.
-                if(currentUser.Role==='Supervisor'&&(kpiMenus.kpi_dashboard||[]).includes(currentUser.Role)) mountKpi(content,false);
-                else if ((kpiMenus.kpi_personal||[]).includes(currentUser.Role)) mountKpi(content,true);
+                if ((window.getMenuPermissions().kpi_personal||[]).includes(currentUser.Role)) mountKpi(content,true);
             } else if (currentPage === 'sales_kpi') mountKpi(content,false);
             else if (currentPage === 'system_log') mountSystemLog(content);
             else if (currentPage.startsWith('CASH_')) window.renderCash(content);
