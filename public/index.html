@@ -812,7 +812,7 @@ window.sanitizeDB = function() {
             for(const k of ["sales_kpi", "kpi_dashboard", "kpi_personal", "kpi_list", "kpi_target_input", "kpi_target_edit", "kpi_actual_input", "kpi_actual_edit", "kpi_products", "kpi_report", "kpi_export"])if(!Object.prototype.hasOwnProperty.call(p,k))p[k]=['Admin Utama','Supervisor',...(k==='kpi_personal'?['Sales']:[])];
             const legacy=Array.isArray(p.request)?p.request:[];
             const pick=(key,fallback)=>Object.prototype.hasOwnProperty.call(p,key)?(Array.isArray(p[key])?p[key]:[]):fallback;
-            p.request_form=pick('request_form',legacy.filter(r=>r!=='Admin Gudang'));
+            p.request_form=[...new Set([...pick('request_form',legacy),...(db?.users||[]).map(u=>u.Role).filter(Boolean)])];
             p.request_list=pick('request_list',legacy);
             p.stock=pick('stock',[]);
             p.request_approval=pick('request_approval',p.request_list.filter(r=>['Admin Utama','Admin Gudang','Supervisor'].includes(r)));
@@ -2263,8 +2263,8 @@ window.addReqToCart = function() {
             let isRequestRole=!approvalPage && opsAllowed("request_form",true) && perms.request_form.includes(currentUser.Role);
             const canList=opsAllowed(approvalPage?"request_approval":"request_list",false)&&(approvalPage?perms.request_approval:perms.request_list).includes(currentUser.Role);
             // Keep existing role scope; filter approval rows locally without changing actions.
-            const approvalStatuses = [...new Set(['PENDING_ADMIN','PENDING_SPV','APPROVED','REJECTED',...reqs.map(t=>String(t.Status||'')).filter(Boolean)])];
-            const statusLabels = {PENDING_ADMIN:'Menunggu Admin Gudang',PENDING_SPV:'Menunggu Supervisor',APPROVED:'Disetujui',REJECTED:'Ditolak'};
+            const approvalStatuses = [...new Set(['PENDING_ADMIN','PENDING_SPV','READY_HANDOVER','APPROVED','REJECTED',...reqs.map(t=>String(t.Status||'')).filter(Boolean)])];
+            const statusLabels = {PENDING_ADMIN:'Menunggu Admin Gudang',PENDING_SPV:'Menunggu Supervisor',READY_HANDOVER:'Siap Diserahkan',APPROVED:'Sudah Diserahkan',REJECTED:'Ditolak'};
 
             let html = `
                 ${isRequestRole ? `
@@ -2348,13 +2348,19 @@ window.addReqToCart = function() {
                                     if(t.Status === 'REJECTED') badgeColor = 'bg-red-100 text-red-800 border border-red-300';
 
                                     let actionBtns = '';
-                                    if(approvalPage && (currentUser.Role === 'Admin Gudang' || currentUser.Role === 'Admin Utama') && t.Status === 'PENDING_ADMIN') {
-                                        actionBtns = `<button onclick="window.processApproval('${pvJsArg_(t.ID)}', 'PENDING_SPV')" class="bg-blue-500 text-white px-2 py-1.5 rounded text-xs w-full mb-1 hover:bg-blue-600 transition shadow-sm"><i class="fas fa-check mr-1"></i> Proses</button>
+                                    if(approvalPage && (currentUser.Role === 'Supervisor' || currentUser.Role === 'Admin Utama') && t.Status === 'PENDING_SPV') {
+                                        actionBtns = `<button onclick="window.processApproval('${pvJsArg_(t.ID)}', 'PENDING_ADMIN')" class="bg-blue-500 text-white px-2 py-1.5 rounded text-xs w-full mb-1 hover:bg-blue-600 transition shadow-sm"><i class="fas fa-check mr-1"></i> Proses</button>
                                                       <button onclick="window.processApproval('${pvJsArg_(t.ID)}', 'REJECTED')" class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition shadow-sm"><i class="fas fa-times mr-1"></i> Tolak</button>`;
                                     }
-                                    if(approvalPage && (currentUser.Role === 'Supervisor' || currentUser.Role === 'Admin Utama') && t.Status === 'PENDING_SPV') {
-                                        actionBtns = `<button onclick="window.processApproval('${pvJsArg_(t.ID)}', 'APPROVED')" class="bg-green-500 text-white px-2 py-1.5 rounded text-xs w-full mb-1 hover:bg-green-600 transition shadow-sm"><i class="fas fa-check-double mr-1"></i> Setujui</button>
+                                    if(approvalPage && (currentUser.Role === 'Admin Gudang' || currentUser.Role === 'Admin Utama') && t.Status === 'PENDING_ADMIN') {
+                                        actionBtns = `<button onclick="window.processApproval('${pvJsArg_(t.ID)}', 'READY_HANDOVER')" class="bg-green-500 text-white px-2 py-1.5 rounded text-xs w-full mb-1 hover:bg-green-600 transition shadow-sm"><i class="fas fa-check-double mr-1"></i> Setujui</button>
                                                       <button onclick="window.processApproval('${pvJsArg_(t.ID)}', 'REJECTED')" class="bg-red-500 text-white px-2 py-1.5 rounded text-xs w-full hover:bg-red-600 transition shadow-sm"><i class="fas fa-times mr-1"></i> Tolak</button>`;
+                                    }
+                                    if((currentUser.Role === 'Admin Gudang' || currentUser.Role === 'Admin Utama') && t.Type === 'REQ' && t.Status === 'APPROVED' && !t.HandoverPhoto) {
+                                        actionBtns = `<button onclick="window.uploadPosmHandoverPhoto('${pvJsArg_(t.ID)}')" class="bg-sky-600 text-white px-2 py-1.5 rounded text-xs w-full mb-1"><i class="fas fa-camera mr-1"></i> Upload Foto Penyerahan</button>`;
+                                    }
+                                    if((currentUser.Role === 'Admin Gudang' || currentUser.Role === 'Admin Utama') && t.Status === 'READY_HANDOVER') {
+                                        actionBtns = `<button onclick="window.processApproval('${pvJsArg_(t.ID)}', 'APPROVED')" class="bg-emerald-600 text-white px-2 py-1.5 rounded text-xs w-full mb-1 hover:bg-emerald-700"><i class="fas fa-box-open mr-1"></i> Proses Penyerahan</button>`;
                                     }
                                     if((currentUser.Role === 'Admin Gudang' || currentUser.Role === 'Admin Utama') && t.Status === 'APPROVED') {
                                         actionBtns = `<button onclick="window.printReceipt('${pvJsArg_(t.ID)}')" class="bg-slate-700 text-white px-3 py-1.5 rounded text-xs hover:bg-slate-800 transition shadow-sm w-full"><i class="fas fa-print mr-1"></i> Cetak Dokumen</button>`;
@@ -2369,7 +2375,7 @@ window.addReqToCart = function() {
                                         <td class="p-3 border-r font-semibold text-gray-700">${user ? user.Name : 'Unknown'}</td>
                                         <td class="p-3 border-r"><span class="font-bold text-blue-700">${posmItemCell(item,t.ItemID,true)}</span><br><span class="text-xs text-gray-600 block mt-1 bg-gray-100 p-1 rounded border">${pvHtml_(t.Notes)}</span></td>
                                         <td class="p-3 border-r text-center font-bold text-lg">${pvHtml_(t.Qty)}</td>
-                                        <td class="p-3 border-r text-center"><span class="px-2 py-1 text-[11px] font-bold rounded-full whitespace-nowrap ${badgeColor}">${t.Status.replace('_', ' ')}</span></td>
+                                        <td class="p-3 border-r text-center"><span class="px-2 py-1 text-[11px] font-bold rounded-full whitespace-nowrap ${badgeColor}">${statusLabels[t.Status]||t.Status.replace('_', ' ')}</span></td>
                                         <td class="p-2 text-center align-middle space-y-1 w-28">${actionBtns || '<span class="text-gray-400 text-xs">-</span>'}</td>
                                     </tr>`;
                                 }).join('')}
@@ -2435,7 +2441,7 @@ window.addReqToCart = function() {
                     ID: baseId + '-' + (index + 1),
                     Type: 'REQ', Date: batchDate,
                     ItemID: cartItem.id, Qty: cartItem.qty, UserID: currentUser.ID,
-                    Status: 'PENDING_ADMIN', Notes: notes, ApproveAdmin: '', ApproveSPV: ''
+                    Status: 'PENDING_SPV', Notes: notes, ApproveAdmin: '', ApproveSPV: ''
                 };
             });
 
@@ -2447,7 +2453,7 @@ window.addReqToCart = function() {
                     window.refreshUI();
                     window.endLoading();
                     window.toast("Semua permintaan berhasil diajukan!");
-                    db.users.filter(u => u.Role === 'Admin Gudang' || u.Role === 'Admin Utama').forEach(admin => {
+                    db.users.filter(u => u.Role === 'Supervisor').forEach(admin => {
                         window.simulateWA(admin.Phone, `*REQUEST BARU*\nAda permintaan POSM dari ${currentUser.Name}.\nItem: ${itemsNames.join(', ')}\nMohon segera direview di sistem.`);
                     });
                 }, 800);
@@ -2456,7 +2462,7 @@ window.addReqToCart = function() {
                     window.posmRequestSaving=false;db=res.data;window.sanitizeDB();
                         window.requestCart = []; 
                         window.refreshUI(); window.endLoading(); window.toast("Permintaan "+res.number+" berhasil diajukan!");
-                        db.users.filter(u => u.Role === 'Admin Gudang' || u.Role === 'Admin Utama').forEach(admin => {
+                        /* Server mengirim WA langsung ke Supervisor yang ditugaskan. */ db.users.filter(u => false).forEach(admin => {
                             window.simulateWA(admin.Phone, `*REQUEST BARU*\nAda permintaan POSM dari ${currentUser.Name}.\nItem: ${itemsNames.join(', ')}\nMohon segera direview di sistem.`);
                         });
                 }).withFailureHandler(err => {
@@ -2465,8 +2471,30 @@ window.addReqToCart = function() {
             }
         };
 
+        window.uploadPosmHandoverPhoto = async function(trxId) {
+            const result = await Swal.fire({title:'Foto Bukti Penyerahan POSM',html:'<p class="text-sm mb-2">Ambil foto atau pilih dari galeri setelah barang diserahkan.</p><input id="posmHandoverInput" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" class="w-full text-sm">',showCancelButton:true,confirmButtonText:'Upload Foto',preConfirm:async()=>{
+                const file=document.getElementById('posmHandoverInput').files[0];
+                if(!file){Swal.showValidationMessage('Pilih foto terlebih dahulu.');return false;}
+                if(file.size>3*1024*1024){Swal.showValidationMessage('Foto maksimal 3 MB.');return false;}
+                if(!['image/jpeg','image/png','image/webp'].includes(file.type)){Swal.showValidationMessage('Gunakan JPG, PNG, atau WEBP.');return false;}
+                return await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});
+            }});
+            if(!result.isConfirmed||!result.value)return;
+            try {
+                window.startLoading?.('Mengunggah bukti penyerahan...');
+                await new Promise((resolve,reject)=>posmVercel.withSuccessHandler(resolve).withFailureHandler(reject).posmHandoverPhoto(kpiToken,trxId,result.value));
+                const updated=await new Promise((resolve,reject)=>posmVercel.withSuccessHandler(resolve).withFailureHandler(reject).getAllData(kpiToken));
+                if(updated)db=updated;
+                window.showAlert('Berhasil','Foto bukti penyerahan tersimpan.','success');
+                if(typeof window.renderRequestApproval==='function')window.renderRequestApproval();
+            }catch(e){window.showAlert('Gagal Upload',e.message||String(e),'error');}
+            finally{window.endLoading?.();}
+        };
+
         window.processApproval = function(trxId, newStatus) {
-            if (newStatus === 'REJECTED') {
+            if (newStatus === 'APPROVED') {
+                Swal.fire({title:'Konfirmasi Penyerahan POSM',text:'Pastikan barang fisik sudah diserahkan kepada pemohon. Stok akan berkurang setelah dikonfirmasi.',icon:'warning',showCancelButton:true,confirmButtonText:'Konfirmasi Barang Diserahkan'}).then(res=>{if(res.isConfirmed)window.executeApproval(trxId,newStatus,'Barang telah diserahkan secara fisik.');});
+            } else if (newStatus === 'REJECTED') {
                 Swal.fire({
                     title: 'Alasan Penolakan', input: 'text', inputPlaceholder: 'Wajib isi alasan penolakan...',
                     showCancelButton: true, confirmButtonText: 'Tolak Permintaan', confirmButtonColor: '#d33',
@@ -2484,22 +2512,15 @@ window.addReqToCart = function() {
             const trx = db.transactions.find(t => t.ID === trxId);
             const updateObj = { Status: newStatus };
             if (rejectNote) updateObj.Notes = trx.Notes + " " + rejectNote;
-            if (newStatus === 'PENDING_SPV') updateObj.ApproveAdmin = currentUser.Name;
-            if (newStatus === 'APPROVED') updateObj.ApproveSPV = currentUser.Name;
+            if (newStatus === 'PENDING_ADMIN') updateObj.ApproveSPV = currentUser.Name;
+            if (newStatus === 'READY_HANDOVER') updateObj.ApproveAdmin = currentUser.Name;
 
             try {await window.commitData('update','Transactions',updateObj,trxId);} catch(e){return;}
 
             const userReq = db.users.find(u => u.ID === trx.UserID);
             const item = db.items.find(i => i.ID === trx.ItemID);
 
-            if (newStatus === 'PENDING_SPV') {
-                db.users.filter(u => u.Role === 'Supervisor' || u.Role === 'Admin Utama').forEach(spv => window.simulateWA(spv.Phone, `*APPROVAL DIBUTUHKAN*\nRequest ${trxId} dari ${userReq.Name} (${item.Name} - ${trx.Qty} pcs) menunggu persetujuan Anda.`));
-            } else if (newStatus === 'APPROVED') {
-                db.users.filter(u => u.Role === 'Admin Gudang' || u.Role === 'Admin Utama').forEach(admin => window.simulateWA(admin.Phone, `*REQUEST APPROVED*\nRequest ${trxId} telah disetujui SPV. Barang siap diserahkan ke ${userReq.Name}.`));
-                window.simulateWA(userReq.Phone, `*HORE!*\nPermintaan barang Anda (${trxId}) telah disetujui. Silakan ambil di gudang.`);
-            } else if (newStatus === 'REJECTED') {
-                window.simulateWA(userReq.Phone, `*MAAF*\nPermintaan barang Anda (${trxId}) DITOLAK.\nCatatan: ${rejectNote}`);
-            }
+            // Notifikasi WA REQ dikirim server setelah transaksi tersimpan.
         };
 
         const followStates = new Map(), followBusy = new Set(), followKnown = new Set();
