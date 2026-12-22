@@ -5617,6 +5617,29 @@ window.renderSettings=function(container){
 };
 })();
 
+(function(){
+ const prior=window.renderSettings;
+ window.renderSettings=function(container){
+  prior(container);
+  if(!currentUser||currentUser.Role!=='Admin Utama'||container.querySelector('#posm-default-spv-settings'))return;
+  const host=document.createElement('section');host.id='posm-default-spv-settings';host.className='bg-white p-6 rounded-xl shadow border-t-4 border-emerald-600 mb-5';
+  const title=document.createElement('h3');title.className='font-bold text-lg mb-2';title.textContent='Supervisor Default Permintaan POSM';
+  const help=document.createElement('p');help.className='text-sm text-gray-600 mb-3';help.textContent='Untuk pemohon non-Sales. Sales tetap diarahkan ke Supervisor penanggung jawabnya.';
+  const select=document.createElement('select');select.className='border rounded-lg p-2 w-full max-w-md';select.setAttribute('aria-label','Supervisor default POSM');
+  const empty=document.createElement('option');empty.value='';empty.textContent='Pilih Supervisor aktif';select.appendChild(empty);
+  const blocked=v=>['NONAKTIF','INACTIVE','DISABLED','FALSE','0','NO','TIDAK AKTIF'].includes(String(v||'').trim().toUpperCase());
+  (db.users||[]).filter(u=>u.Role==='Supervisor'&&!blocked(u.Status)&&!blocked(u.Active)).forEach(u=>{const o=document.createElement('option');o.value=String(u.ID);o.textContent=(u.Name||u.Username||u.ID)+' ('+u.ID+')';select.appendChild(o);});
+  select.value=String((db.config||[]).find(c=>c.Key==='POSM_DEFAULT_SUPERVISOR_ID')?.Value||'');
+  const button=document.createElement('button');button.type='button';button.className='bg-emerald-700 text-white rounded-lg px-4 py-2 ml-2 mt-2';button.textContent='Simpan Supervisor Default';
+  const status=document.createElement('p');status.className='text-sm mt-2';status.setAttribute('role','status');
+  button.onclick=async()=>{if(!select.value){status.textContent='Pilih Supervisor terlebih dahulu.';return;}button.disabled=true;button.textContent='Menyimpan...';status.textContent='';try{
+   if(isSimMode){const c=db.config.find(x=>x.Key==='POSM_DEFAULT_SUPERVISOR_ID');if(c)c.Value=select.value;else db.config.push({Key:'POSM_DEFAULT_SUPERVISOR_ID',Value:select.value});}
+   else {const result=await kpiServer('updateConfigBulk',[{Key:'POSM_DEFAULT_SUPERVISOR_ID',Value:select.value}],kpiToken);const saved=(result.config||[]).find(x=>x.Key==='POSM_DEFAULT_SUPERVISOR_ID');if(String(saved?.Value)!==select.value)throw Error('Verifikasi penyimpanan gagal.');db=result;window.sanitizeDB();posmInvalidateReads();}
+   status.textContent='Supervisor default berhasil disimpan.';
+  }catch(e){status.textContent='Gagal menyimpan: '+(e.message||e);}finally{button.disabled=false;button.textContent='Simpan Supervisor Default';}};
+  host.append(title,help,select,button,status);container.prepend(host);
+ };
+})();
 </script>
 <script>
 (function(){
